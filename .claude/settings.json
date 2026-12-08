@@ -1,0 +1,15 @@
+{
+  "enabledPlugins": {
+    "frontend-design@anthropic-plugin-directory": true
+  },
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-96d87451b7f7deb4b13a4fdbe9e3b6855148d300e8f66daae6fee823ba50251c",
+    "ANTHROPIC_BASE_URL": "https://api2.yuxor.tech/",
+    "API_TIMEOUT_MS": "300000"
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": ["Base"]
+  },
+  "skipDangerousModePermissionPrompt": true
+}
