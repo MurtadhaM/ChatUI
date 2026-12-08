@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { FileCatalogContext } from '../fileLinks';
 import type { SourceItem } from '../types';
 import { Markdown } from './Markdown';
@@ -32,6 +32,18 @@ function Excerpt({ text, quarter, topic }: { text: string; quarter?: string; top
   )}</>;
 }
 
+function FileText({ text, render = value => value }: { text: string; render?: (value: string) => ReactNode }) {
+  const catalog = useContext(FileCatalogContext);
+  const content: ReactNode[] = [];
+  let end = 0;
+  for (const { name, start, href } of catalog.mentions(text)) {
+    if (start > end) content.push(<span key={`text-${end}`}>{render(text.slice(end, start))}</span>);
+    content.push(<a key={start} href={href} target="_blank" rel="noreferrer">{name}</a>);
+    end = start + name.length;
+  }
+  return <>{content}{render(text.slice(end))}</>;
+}
+
 function EvidenceBlock({ data, source, onSource, quarter, topic }: {
   data: Evidence;
   topic: string[];
@@ -63,13 +75,17 @@ function EvidenceBlock({ data, source, onSource, quarter, topic }: {
             <tbody>{cells.map((row, i) => (
               <tr key={i}>{row.map((cell, j) => (
                 <td key={j} className={quarter && cells[0][j].toUpperCase() === quarter ? 'period-cell' : undefined}>
-                  {cell}
+                  <FileText text={cell} />
                 </td>
               ))}</tr>
             ))}</tbody>
           </table>
         </div>
-      ) : data.excerpts.map((line, i) => <p key={i}><Excerpt text={line} quarter={quarter} topic={topic} /></p>)}
+       ) : data.excerpts.map((line, i) => (
+        <p key={i}>
+          <FileText text={line} render={value => <Excerpt text={value} quarter={quarter} topic={topic} />} />
+        </p>
+      ))}
     </section>
   );
 }

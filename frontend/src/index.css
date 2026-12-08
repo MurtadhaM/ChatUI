@@ -1318,6 +1318,7 @@ button {
   overflow-wrap: anywhere;
   font: 600 13px/1.5 var(--font-body);
 }
+.evidence a { color: var(--evidence-color); }
 .evidence-heading a { color: inherit; }
 .evidence-heading a:hover { text-decoration-thickness: 2px; }
 button.evidence-index { cursor: pointer; }

@@ -23,7 +23,17 @@ export function fileCatalog(files: KnowledgeFile[]) {
       : matches.length === 1 ? matches[0] : undefined;
     return file && `/api/knowledge/files/${file.id}/content`;
   };
-  return { pattern, url };
+  function* mentions(text: string, sources: SourceItem[] = []) {
+    if (!pattern) return;
+    for (const match of text.matchAll(pattern)) {
+      const name = match[0];
+      const refs = sources.filter(s => s.name.toLowerCase() === name.toLowerCase());
+      const paths = new Set(refs.map(s => s.path));
+      const href = url(name, paths.size === 1 ? refs[0] : undefined);
+      if (href) yield { name, href, start: match.index! };
+    }
+  }
+  return { mentions, url };
 }
 
 export const FileCatalogContext = createContext(fileCatalog([]));
@@ -34,18 +44,12 @@ export function indexedFileLinks(catalog: ReturnType<typeof fileCatalog>, source
   function transform(parent: Parent) {
     const children: RootContent[] = [];
     for (const node of parent.children) {
-      if ((node.type === 'text' || node.type === 'inlineCode') && catalog.pattern) {
+      if (node.type === 'text' || node.type === 'inlineCode') {
         let end = 0;
-        for (const match of node.value.matchAll(catalog.pattern)) {
-          const name = match[0];
+        for (const { name, href, start } of catalog.mentions(node.value, sources)) {
           if (node.type === 'inlineCode' && name !== node.value) continue;
-          const refs = sources.filter(s => s.name.toLowerCase() === name.toLowerCase());
-          const paths = new Set(refs.map(s => s.path));
-          const url = catalog.url(name, paths.size === 1 ? refs[0] : undefined);
-          if (!url) continue;
-          const start = match.index!;
           if (end < start) children.push({ type: 'text', value: node.value.slice(end, start) });
-          children.push({ type: 'link', url, children: [{ type: 'text', value: name }] });
+          children.push({ type: 'link', url: href, children: [{ type: 'text', value: name }] });
           end = start + name.length;
         }
         if (end) {

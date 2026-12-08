@@ -201,7 +201,9 @@ def _synthesized_answer(query: str, results: list[dict], sources: list[dict]) ->
     blocks: list[tuple[str, list[str], int]] = []
     citation = 1
 
-    for r in results[:3]:
+    for r in results:
+        if len(blocks) == 3:
+            break
         sentences = [s.strip() for s in _SENT_SPLIT.split(r["text"]) if 12 < len(s.strip()) < 600]
         scored = sorted(
             ((s, _score_sentence(s, kw)) for s in sentences),
@@ -362,7 +364,7 @@ def _compose_offline(user_message: str, sources: list[dict]) -> str:
     terms = set(_keywords(query))
     if not terms - {"target", "targets", "our", "that", "this", "those", "them", "more", "detail", "details", "numbers", "look", "find", "results"}:
         return _CLARIFICATION
-    results = retriever_index.search(query, top_k=6)
+    results = retriever_index.search(" ".join(_keywords(query)), top_k=6)
     synthesized = _synthesized_answer(query, results, sources)
     if synthesized:
         return synthesized + footer
