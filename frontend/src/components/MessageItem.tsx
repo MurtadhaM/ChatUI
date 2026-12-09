@@ -104,29 +104,23 @@ export function MessageItem({ message, question }: { message: ChatMessage; quest
           if (!d.open) setSelected(null);
         }}
       >
-        <DialogSurface style={{ maxWidth: 620 }}>
-          <DialogBody>
-            <DialogTitle>{selected?.name}</DialogTitle>
+        <DialogSurface className="source-dialog" style={{ maxWidth: 620 }}>
+          <DialogBody className="source-dialog-body">
+            <DialogTitle className="source-dialog-title">
+              <span className="source-dialog-kind">Source excerpt</span>
+              <span className="source-dialog-name">{selected?.name}</span>
+            </DialogTitle>
             <DialogContent>
-              <div className="dim" style={{ marginBottom: 10 }}>
+              <div className="source-path" style={{ marginBottom: 10 }}>
                 {selected?.path}
                 {selected?.section ? ` — ${selected.section}` : ''}
               </div>
               <div
-                style={{
-                  background: 'var(--colorNeutralBackground3)',
-                  borderRadius: 10,
-                  padding: 14,
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                  whiteSpace: 'pre-wrap',
-                  maxHeight: 320,
-                  overflowY: 'auto',
-                }}
+                className="source-excerpt"
               >
                 {selected?.snippet || '(no preview)'}
               </div>
-              <div className="dim" style={{ marginTop: 10, display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div className="source-context" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <i className="bi bi-info-circle" style={{ fontSize: 13 }} aria-hidden="true" /> First matching
                 excerpt from the indexed file.
               </div>
